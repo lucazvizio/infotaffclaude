@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 SOURCE = "https://pepyto.taleez.com/api/careez"
 ADRESSE = "92 rue Saint-Jacques, Nantes"
 MAX_MIN = 70
+CANDIDAT = os.environ.get("CANDIDAT", "Caz")
 ETAT = Path("etat.json")
 TOPIC = os.environ["NTFY_TOPIC"]
 AGENT = "alerte-pepyto/1.0 (%s)" % os.environ.get("CONTACT", "usage personnel")
@@ -20,6 +21,17 @@ def get(url, **params):
 def notifier(titre, message, lien):
     corps = json.dumps({"topic": TOPIC, "title": titre, "message": message, "click": lien}).encode()
     urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/", data=corps), timeout=30)
+
+def message_candidature(titre, ville):
+    lieu = f" à {ville}" if ville else ""
+    return (
+        f"Bonjour,\n\n"
+        f"Je vous contacte suite à votre annonce « {titre} »{lieu}. "
+        f"Ce poste m'intéresse beaucoup et correspond tout à fait à mon profil et à mon expérience dans l'accompagnement.\n\n"
+        f"Serait-il possible d'être mis en contact avec le bénéficiaire afin d'échanger plus en détail sur ses besoins et mes disponibilités ?\n\n"
+        f"Cordialement,\n"
+        f"{CANDIDAT}"
+    )
 
 def trouve(o, motif):
     """Première valeur simple dont la clé correspond, à n'importe quelle profondeur."""
@@ -104,7 +116,8 @@ def main():
                 if t is not None and t <= MAX_MIN:
                     slug = trouve(a, "slug|permalink|token")
                     lien = a.get("url") or a.get("applyUrl") or (f"https://taleez.com/apply/{slug}" if slug else "https://pepyto.taleez.com/")
-                    notifier(titre, f"{p[2] or 'Près de Nantes'} : {t} min", lien)
+                    ville = p[2] or "Près de Nantes"
+                    notifier(f"{titre} — {ville} ({t} min)", message_candidature(titre, p[2]), lien)
                     envoyees += 1
             etat["vues"].append(ident)
         except Exception as e:
@@ -114,5 +127,10 @@ def main():
     print(envoyees, "notifications,", erreurs, "erreurs")
     if os.environ.get("MANUEL") == "workflow_dispatch":
         notifier("Test Pepyto", f"{len(annonces)} annonces lues, {envoyees} à portée, {erreurs} erreurs", "https://pepyto.taleez.com/")
+        exemple = annonces[0]
+        titre_ex = exemple.get("label") or exemple.get("title") or exemple.get("name") or "Accompagnant éducatif et social"
+        ville_ex = trouve(exemple, "city|cityName|locality|addressLocality") or "Nantes"
+        lien_ex = exemple.get("url") or exemple.get("applyUrl") or "https://pepyto.taleez.com/"
+        notifier(f"[TEST] {titre_ex} — {ville_ex} (25 min)", message_candidature(titre_ex, ville_ex), lien_ex)
 
 main()
