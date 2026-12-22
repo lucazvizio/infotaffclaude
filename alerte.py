@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 SOURCE = "https://pepyto.taleez.com/api/careez"
 ADRESSE = "92 rue Saint-Jacques, Nantes"
 MAX_MIN = 70
-CANDIDAT = os.environ.get("CANDIDAT", "Caz")
+CANDIDAT = os.environ.get("CANDIDAT", "Talia Theillaud")
 ETAT = Path("etat.json")
 TOPIC = os.environ["NTFY_TOPIC"]
 AGENT = "alerte-pepyto/1.0 (%s)" % os.environ.get("CONTACT", "usage personnel")
@@ -26,9 +26,8 @@ def message_candidature(titre, ville):
     lieu = f" à {ville}" if ville else ""
     return (
         f"Bonjour,\n\n"
-        f"Je vous contacte suite à votre annonce « {titre} »{lieu}. "
-        f"Ce poste m'intéresse beaucoup et correspond tout à fait à mon profil et à mon expérience dans l'accompagnement.\n\n"
-        f"Serait-il possible d'être mis en contact avec le bénéficiaire afin d'échanger plus en détail sur ses besoins et mes disponibilités ?\n\n"
+        f"Je me permets de vous écrire suite à votre annonce pour le poste « {titre} »{lieu}, qui m'intéresse beaucoup.\n\n"
+        f"Serait-il possible d'être mise en contact avec le bénéficiaire afin d'échanger ensemble sur ses besoins et mes disponibilités ?\n\n"
         f"Cordialement,\n"
         f"{CANDIDAT}"
     )
