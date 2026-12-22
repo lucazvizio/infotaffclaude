@@ -1,0 +1,24 @@
+name: Alerte Pepyto
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: alerte
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 alerte.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          CONTACT: ${{ secrets.CONTACT }}
+          MANUEL: ${{ github.event_name }}
+      - run: |
+          git add etat.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=alerte -c user.email=alerte@users.noreply.github.com commit -m "maj etat"
+          git push
